@@ -24,6 +24,7 @@ class RegionTileData
 
     /* How many of each resource a landscape will produce when placed or tended at the dawn of each epoch (rulebook p.11, p.21). */
     public const RESOURCES_PER_REPLENISH = 3;
+
     /* Mapping to define which resource each landscape type will produce */
     /* TODO: replace resource names with constants once they exist (card 0.4) */
     public const LANDSCAPE_RESOURCES = [
