@@ -26,12 +26,12 @@ class RegionTileData
     public const RESOURCES_PER_REPLENISH = 3;
 
     /* Mapping to define which resource each landscape type will produce */
-    /* TODO: replace resource names with constants once they exist (card 0.4) */
     public const LANDSCAPE_RESOURCES = [
-        self::LANDSCAPE_ORCHARD => 'food',
-        self::LANDSCAPE_SILVER_MINE => 'shilling',
+        self::LANDSCAPE_ORCHARD => ResourceData::RESOURCE_FOOD,
+        self::LANDSCAPE_SILVER_MINE => ResourceData::RESOURCE_SHILLING,
+        /* TODO: replace 'target' with a constant once map goods have their own data class */
         self::LANDSCAPE_ARCHERY_BUTT => 'target',
-        self::LANDSCAPE_SULFUR_MINE => 'sulfur',
+        self::LANDSCAPE_SULFUR_MINE => ResourceData::RESOURCE_SULFUR,
     ];
 
     /* Each epoch has six landscape tiles. This table defines how many of which per epoch. */

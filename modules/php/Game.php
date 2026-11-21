@@ -36,7 +36,8 @@ class Game extends \Bga\GameFramework\Table
 
     public static array $CARD_TYPES;
 
-    public PlayerCounter $playerEnergy;
+    /** @var PlayerCounter[] one counter per resource, keyed by ResourceData::RESOURCE_ value */
+    public array $resourceCounters = [];
 
     /**
      * Your global variables labels:
@@ -51,7 +52,9 @@ class Game extends \Bga\GameFramework\Table
     {
         parent::__construct();
 
-        $this->playerEnergy = $this->bga->counterFactory->createPlayerCounter('energy');
+        foreach (ResourceData::ALL_RESOURCES as $resource) {
+            $this->resourceCounters[$resource] = $this->bga->counterFactory->createPlayerCounter($resource);
+        }
 
         self::$CARD_TYPES = [
             1 => [
@@ -143,7 +146,9 @@ class Game extends \Bga\GameFramework\Table
         $result["players"] = $this->getCollectionFromDb(
             "SELECT `player_id` AS `id`, `player_score` AS `score` FROM `player`"
         );
-        $this->playerEnergy->fillResult($result);
+        foreach ($this->resourceCounters as $counter) {
+            $counter->fillResult($result);
+        }
 
         // TODO: Gather all information about current game situation (visible by player $currentPlayerId).
 
@@ -156,7 +161,9 @@ class Game extends \Bga\GameFramework\Table
      */
     protected function setupNewGame($players, $options = [])
     {
-        $this->playerEnergy->initDb(array_keys($players), initialValue: 2);
+        foreach ($this->resourceCounters as $resource => $counter) {
+            $counter->initDb(array_keys($players), initialValue: ResourceData::STARTING_AMOUNTS[$resource]);
+        }
 
         // Set the colors of the players with HTML color code. The default below is red/green/blue/orange/brown. The
         // number of colors defined here must correspond to the maximum number of players allowed for the gams.
