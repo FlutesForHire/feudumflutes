@@ -41,14 +41,17 @@
 
 :root {
     --pawn-size: 100px; /* display size; change this to resize all pawns */
-    --progress-die-size: 225px; /* display size; */
+    --progress-die-size: 75px; /* display size; */
     --action-card-height: 250px;
     --action-card-width: calc(var(--action-card-height) * (2 / 3)); /* cards are at a 2:3 ratio */
     --player-disc-size: 40px;
-    --influence-marker-height: 30px;
+    --influence-marker-size: 40px;
     --region-tile-size: 125px;
     --location-disc-size: 90px;
-    --small-disc-size: 75px;
+    --small-token-size: 60px;
+    --token-size: 50px;
+    --epoch-marker-size: 40px;
+    --resource-size: 20px;
 
     /* Make sure to update colors in Game.php and gameinfos.jsonc if changed here. */
     --player-color-red: #a03f3d;
@@ -110,204 +113,324 @@
     }
 }
 
-.region-tile {
-    /* regiontiles.webp: 4×2 grid, 375px cells.
-    Row 0 (epoch side):     I, II, III, IV
-    Row 1 (landscape side): orchard, silver mine, archery butt, sulfur mine */
-    width: var(--region-tile-size);
-    height: var(--region-tile-size);
-    background-image: url('img/regiontiles.webp');
-    background-size: calc(var(--region-tile-size) * 4) calc(var(--region-tile-size) * 2);
-}
-
-.region-tile-epoch-1 {
-    background-position-y: 0;
-    background-position-x: calc(var(--region-tile-size) * 0);
-}
-.region-tile-epoch-2 {
-    background-position-y: 0;
-    background-position-x: calc(var(--region-tile-size) * -1);
-}
-.region-tile-epoch-3 {
-    background-position-y: 0;
-    background-position-x: calc(var(--region-tile-size) * -2);
-}
-.region-tile-epoch-4 {
-    background-position-y: 0;
-    background-position-x: calc(var(--region-tile-size) * -3);
-}
-.region-tile-orchard {
-    background-position-y: calc(var(--region-tile-size) * -1);
-    background-position-x: calc(var(--region-tile-size) * 0);
-}
-.region-tile-silverMine {
-    background-position-y: calc(var(--region-tile-size) * -1);
-    background-position-x: calc(var(--region-tile-size) * -1);
-}
-.region-tile-archeryButt {
-    background-position-y: calc(var(--region-tile-size) * -1);
-    background-position-x: calc(var(--region-tile-size) * -2);
-}
-.region-tile-sulfurMine {
-    background-position-y: calc(var(--region-tile-size) * -1);
-    background-position-x: calc(var(--region-tile-size) * -3);
-}
-
-.location-disc {
-    /* locationdiscs.webp: 5x2 grid, 295px cells.
-    Row 0: farmer feudum, merchant feudum, knight feudum, farm, town
-    Row 1: noble feudum, alchemist feudum, monk feudum, outpost, empty */
-    width: var(--location-disc-size);
-    height: var(--location-disc-size);
-    border-radius: 50%;
-    background-image: url('img/locationdiscs.webp');
-    background-size: calc(var(--location-disc-size) * 5) calc(var(--location-disc-size) * 2);
-}
-
-.location-disc-feudum-farmer {
-    background-position-y: 0;
-    background-position-x: calc(var(--location-disc-size) * 0);
-}
-.location-disc-feudum-merchant {
-    background-position-y: 0;
-    background-position-x: calc(var(--location-disc-size) * -1);
-}
-.location-disc-feudum-knight {
-    background-position-y: 0;
-    background-position-x: calc(var(--location-disc-size) * -2);
-}
-.location-disc-feudum-noble {
-    background-position-y: calc(var(--location-disc-size) * -1);
-    background-position-x: calc(var(--location-disc-size) * 0);
-}
-.location-disc-feudum-alchemist {
-    background-position-y: calc(var(--location-disc-size) * -1);
-    background-position-x: calc(var(--location-disc-size) * -1);
-}
-.location-disc-feudum-monk {
-    background-position-y: calc(var(--location-disc-size) * -1);
-    background-position-x: calc(var(--location-disc-size) * -2);
-}
-.location-disc-farm {
-    background-position-y: 0;
-    background-position-x: calc(var(--location-disc-size) * -3);
-}
-.location-disc-town {
-    background-position-y: 0;
-    background-position-x: calc(var(--location-disc-size) * -4);
-}
-.location-disc-outpost {
-    background-position-y: calc(var(--location-disc-size) * -1);
-    background-position-x: calc(var(--location-disc-size) * -3);
-}
-
-.small-disc {
-    /* smalldiscs.webp: 6x1 grid, 185px cells.
-    archery target, +2 bead, +3 bead, +4 bead, +5 bead, seal */
-    width: var(--small-disc-size);
-    height: var(--small-disc-size);
-    border-radius: 50%;
-    background-image: url('img/smalldiscs.webp');
-    background-size: calc(var(--small-disc-size) * 6) var(--small-disc-size);
-}
-
-.small-disc-target {
-    background-position-x: 0;
-}
-.small-disc-bead-2 {
-    background-position-x: calc(var(--small-disc-size) * -1);
-}
-.small-disc-bead-3 {
-    background-position-x: calc(var(--small-disc-size) * -2);
-}
-.small-disc-bead-4 {
-    background-position-x: calc(var(--small-disc-size) * -3);
-}
-.small-disc-bead-5 {
-    background-position-x: calc(var(--small-disc-size) * -4);
-}
-.small-disc-seal {
-    background-position-x: calc(var(--small-disc-size) * -5);
-}
-
-.pawn {
-    width: var(--pawn-size);
-    height: var(--pawn-size);
-    background-image: url('img/characterpawns.webp');
-    background-size: calc(var(--pawn-size) * 6) calc(var(--pawn-size) * 6); /* the whole 6x6 sheet, scaled to match */
+.token {
+    /* Contains all of the tokens in a consistent 200px grid
+    Row 0: Region tiles - orchard, silver mine, archery butt, sulfur mine, then epoch sides I-IV
+    Row 1: location discs - feudums (knight, alchemist, noble, monk, merchant, farmer), farm, town, outpost
+    Row 2: Archery target, seal, prayer beads (5, 4, 3, 2), coin
+        Rows 3-11 player color order: Blue, Green, Magenta, Pewter, Yellow, Red
+    Row 3: Alchemist pawn (x6), progress die sea
+    Row 4: Farmer pawn (x6), progress die island
+    Row 5: Knight pawn (x6), progress die forest
+    Row 6: Merchant pawn (x6), progress die desert
+    Row 7: Monk pawn (x6), progress die badlands
+    Row 8: Noble pawn (x6), progress die mountain
+    Row 9: player discs, epoch marker
+    Row 10: player reeves
+    Row 11: player influence markers
+    Row 12: resource cubes */
+    width: var(--token-size);
+    height: var(--token-size);
+    background-image: url('img/tokens.webp');
+    background-size: calc(var(--token-size) * 10) calc(var(--token-size) * 13);
+    /* dark bottom/right edge */
+    /* light top/left edge */
+    /* drop shadow on the board */
     box-shadow:
         inset -4px -4px 0 rgba(0, 0, 0, 0.35),
-        /* dark bottom/right edge */ inset 3px 3px 0 rgba(255, 255, 255, 0.25),
-        /* light top/left edge */ 2px 3px 4px rgba(0, 0, 0, 0.5); /* drop shadow on the board */
+        inset 3px 3px 0 rgba(255, 255, 255, 0.25),
+        2px 3px 4px rgba(0, 0, 0, 0.5);
+}
+
+.token-region-tile {
+    --token-size: var(--region-tile-size);
+}
+
+.token-region-tile-orchard {
+    background-position-y: 0;
+    background-position-x: calc(var(--token-size) * 0);
+}
+.token-region-tile-silverMine {
+    background-position-y: 0;
+    background-position-x: calc(var(--token-size) * -1);
+}
+.token-region-tile-archeryButt {
+    background-position-y: 0;
+    background-position-x: calc(var(--token-size) * -2);
+}
+.token-region-tile-sulfurMine {
+    background-position-y: 0;
+    background-position-x: calc(var(--token-size) * -3);
+}
+.token-region-tile-epoch-1 {
+    background-position-y: 0;
+    background-position-x: calc(var(--token-size) * -4);
+}
+.token-region-tile-epoch-2 {
+    background-position-y: 0;
+    background-position-x: calc(var(--token-size) * -5);
+}
+.token-region-tile-epoch-3 {
+    background-position-y: 0;
+    background-position-x: calc(var(--token-size) * -6);
+}
+.token-region-tile-epoch-4 {
+    background-position-y: 0;
+    background-position-x: calc(var(--token-size) * -7);
+}
+
+.token-location-disc {
+    --token-size: var(--location-disc-size);
+    border-radius: 50%;
+}
+.token-location-disc-feudum-knight {
+    background-position-y: calc(var(--token-size) * -1);
+    background-position-x: calc(var(--token-size) * 0);
+}
+.token-location-disc-feudum-alchemist {
+    background-position-y: calc(var(--token-size) * -1);
+    background-position-x: calc(var(--token-size) * -1);
+}
+.token-location-disc-feudum-noble {
+    background-position-y: calc(var(--token-size) * -1);
+    background-position-x: calc(var(--token-size) * -2);
+}
+.token-location-disc-feudum-monk {
+    background-position-y: calc(var(--token-size) * -1);
+    background-position-x: calc(var(--token-size) * -3);
+}
+.token-location-disc-feudum-merchant {
+    background-position-y: calc(var(--token-size) * -1);
+    background-position-x: calc(var(--token-size) * -4);
+}
+.token-location-disc-feudum-farmer {
+    background-position-y: calc(var(--token-size) * -1);
+    background-position-x: calc(var(--token-size) * -5);
+}
+.token-location-disc-farm {
+    background-position-y: calc(var(--token-size) * -1);
+    background-position-x: calc(var(--token-size) * -6);
+}
+.token-location-disc-town {
+    background-position-y: calc(var(--token-size) * -1);
+    background-position-x: calc(var(--token-size) * -7);
+}
+.token-location-disc-outpost {
+    background-position-y: calc(var(--token-size) * -1);
+    background-position-x: calc(var(--token-size) * -8);
+}
+
+.token-target {
+    --token-size: var(--small-token-size);
+    border-radius: 50%;
+    background-position-y: calc(var(--token-size) * -2);
+    background-position-x: calc(var(--token-size) * 0);
+}
+.token-seal {
+    --token-size: var(--small-token-size);
+    border-radius: 50%;
+    background-position-y: calc(var(--token-size) * -2);
+    background-position-x: calc(var(--token-size) * -1);
+}
+.token-bead {
+    --token-size: var(--small-token-size);
+    border-radius: 50%;
+    background-position-y: calc(var(--token-size) * -2);
+}
+.token-bead-5 {
+    background-position-x: calc(var(--token-size) * -2);
+}
+.token-bead-4 {
+    background-position-x: calc(var(--token-size) * -3);
+}
+.token-bead-3 {
+    background-position-x: calc(var(--token-size) * -4);
+}
+.token-bead-2 {
+    background-position-x: calc(var(--token-size) * -5);
+}
+.token-shilling {
+    --token-size: var(--small-token-size);
+    border-radius: 50%;
+    background-position-y: calc(var(--token-size) * -2);
+    background-position-x: calc(var(--token-size) * -6);
+}
+
+.token-pawn {
+    --token-size: var(--pawn-size);
     border-radius: 12%; /* softened wooden corners */
 }
 
-/* characterpawns.webp: 6×6 grid.
+/* Pawns begin on Row 3
 Columns (x): blue, green, magenta, pewter, yellow, red
 Rows (y):    alchemist, farmer, knight, merchant, monk, noble */
-.pawn-blue {
-    background-position-x: calc(var(--pawn-size) * 0);
+.token-pawn-blue {
+    background-position-x: calc(var(--token-size) * 0);
 }
-.pawn-green {
-    background-position-x: calc(var(--pawn-size) * -1);
+.token-pawn-green {
+    background-position-x: calc(var(--token-size) * -1);
 }
-.pawn-magenta {
-    background-position-x: calc(var(--pawn-size) * -2);
+.token-pawn-magenta {
+    background-position-x: calc(var(--token-size) * -2);
 }
-.pawn-pewter {
-    background-position-x: calc(var(--pawn-size) * -3);
+.token-pawn-pewter {
+    background-position-x: calc(var(--token-size) * -3);
 }
-.pawn-yellow {
-    background-position-x: calc(var(--pawn-size) * -4);
+.token-pawn-yellow {
+    background-position-x: calc(var(--token-size) * -4);
 }
-.pawn-red {
-    background-position-x: calc(var(--pawn-size) * -5);
-}
-
-.pawn-alchemist {
-    background-position-y: calc(var(--pawn-size) * 0);
-}
-.pawn-farmer {
-    background-position-y: calc(var(--pawn-size) * -1);
-}
-.pawn-knight {
-    background-position-y: calc(var(--pawn-size) * -2);
-}
-.pawn-merchant {
-    background-position-y: calc(var(--pawn-size) * -3);
-}
-.pawn-monk {
-    background-position-y: calc(var(--pawn-size) * -4);
-}
-.pawn-noble {
-    background-position-y: calc(var(--pawn-size) * -5);
+.token-pawn-red {
+    background-position-x: calc(var(--token-size) * -5);
 }
 
-.progress-die {
-    width: var(--progress-die-size);
-    height: var(--progress-die-size);
-    background-image: url('img/progressdie.webp');
-    background-size: var(--progress-die-size) calc(var(--progress-die-size) * 6);
+.token-pawn-alchemist {
+    background-position-y: calc(var(--token-size) * -3);
 }
-/* progressdie.webp: 1×6 grid (one column).
-   Rows (y): seas, islands, forest, desert, badlands, mountains */
-.progress-die-seas {
-    background-position-y: calc(var(--progress-die-size) * 0);
+.token-pawn-farmer {
+    background-position-y: calc(var(--token-size) * -4);
 }
-.progress-die-island {
-    background-position-y: calc(var(--progress-die-size) * -1);
+.token-pawn-knight {
+    background-position-y: calc(var(--token-size) * -5);
 }
-.progress-die-forest {
-    background-position-y: calc(var(--progress-die-size) * -2);
+.token-pawn-merchant {
+    background-position-y: calc(var(--token-size) * -6);
 }
-.progress-die-desert {
-    background-position-y: calc(var(--progress-die-size) * -3);
+.token-pawn-monk {
+    background-position-y: calc(var(--token-size) * -7);
 }
-.progress-die-badlands {
-    background-position-y: calc(var(--progress-die-size) * -4);
+.token-pawn-noble {
+    background-position-y: calc(var(--token-size) * -8);
 }
-.progress-die-mountain {
-    background-position-y: calc(var(--progress-die-size) * -5);
+
+.token-progress-die {
+    --token-size: var(--progress-die-size);
+    background-position-x: calc(var(--token-size) * -6);
+    border-radius: 12%; /* softened wooden corners */
+}
+
+.token-progress-die-sea {
+    background-position-y: calc(var(--token-size) * -3);
+}
+.token-progress-die-island {
+    background-position-y: calc(var(--token-size) * -4);
+}
+.token-progress-die-forest {
+    background-position-y: calc(var(--token-size) * -5);
+}
+.token-progress-die-desert {
+    background-position-y: calc(var(--token-size) * -6);
+}
+.token-progress-die-badlands {
+    background-position-y: calc(var(--token-size) * -7);
+}
+.token-progress-die-mountain {
+    background-position-y: calc(var(--token-size) * -8);
+}
+
+.token-player-disc {
+    --token-size: var(--player-disc-size);
+    background-position-y: calc(var(--token-size) * -9);
+    border-radius: 50%;
+}
+
+.token-player-disc-blue {
+    background-position-x: calc(var(--token-size) * 0);
+}
+.token-player-disc-green {
+    background-position-x: calc(var(--token-size) * -1);
+}
+.token-player-disc-magenta {
+    background-position-x: calc(var(--token-size) * -2);
+}
+.token-player-disc-pewter {
+    background-position-x: calc(var(--token-size) * -3);
+}
+.token-player-disc-yellow {
+    background-position-x: calc(var(--token-size) * -4);
+}
+.token-player-disc-red {
+    background-position-x: calc(var(--token-size) * -5);
+}
+
+.token-epoch-marker {
+    --token-size: var(--epoch-marker-size);
+    background-position-y: calc(var(--token-size) * -9);
+    background-position-x: calc(var(--token-size) * -6);
+    border-radius: 50%;
+}
+
+.token-reeve-disc {
+    --token-size: var(--player-disc-size);
+    background-position-y: calc(var(--token-size) * -10);
+    border-radius: 50%;
+}
+
+.token-reeve-disc-blue {
+    background-position-x: calc(var(--token-size) * 0);
+}
+.token-reeve-disc-green {
+    background-position-x: calc(var(--token-size) * -1);
+}
+.token-reeve-disc-magenta {
+    background-position-x: calc(var(--token-size) * -2);
+}
+.token-reeve-disc-pewter {
+    background-position-x: calc(var(--token-size) * -3);
+}
+.token-reeve-disc-yellow {
+    background-position-x: calc(var(--token-size) * -4);
+}
+.token-reeve-disc-red {
+    background-position-x: calc(var(--token-size) * -5);
+}
+
+.token-influence-marker {
+    --token-size: var(--influence-marker-size);
+    background-position-y: calc(var(--token-size) * -11);
+    box-shadow: none; /* transparent background makes the box-shadow render strangely */
+}
+
+.token-influence-marker-blue {
+    background-position-x: calc(var(--token-size) * 0);
+}
+.token-influence-marker-green {
+    background-position-x: calc(var(--token-size) * -1);
+}
+.token-influence-marker-magenta {
+    background-position-x: calc(var(--token-size) * -2);
+}
+.token-influence-marker-pewter {
+    background-position-x: calc(var(--token-size) * -3);
+}
+.token-influence-marker-yellow {
+    background-position-x: calc(var(--token-size) * -4);
+}
+.token-influence-marker-red {
+    background-position-x: calc(var(--token-size) * -5);
+}
+
+.token-resource {
+    --token-size: var(--resource-size);
+    background-position-y: calc(var(--token-size) * -12);
+    box-shadow: none; /* transparent background makes the box-shadow render strangely */
+}
+.token-resource-food {
+    background-position-x: calc(var(--token-size) * 0);
+}
+.token-resource-iron {
+    background-position-x: calc(var(--token-size) * -1);
+}
+.token-resource-saltpeter {
+    background-position-x: calc(var(--token-size) * -2);
+}
+.token-resource-wood {
+    background-position-x: calc(var(--token-size) * -3);
+}
+.token-resource-squirrel {
+    background-position-x: calc(var(--token-size) * -4); /* for the squirrels expansion */
+}
+.token-resource-sulfur {
+    background-position-x: calc(var(--token-size) * -5);
 }
 
 .action-card {
@@ -375,56 +498,4 @@ Rows (y):    alchemist, farmer, knight, merchant, monk, noble */
 }
 .action-card-repeat {
     background-position-x: calc(var(--action-card-width) * -11);
-}
-
-.influence-marker {
-    width: calc(var(--influence-marker-height) * 0.866); /* regular hexagon ratio */
-    height: var(--influence-marker-height);
-    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-}
-
-.influence-marker-blue {
-    background-color: var(--player-color-blue);
-}
-.influence-marker-green {
-    background-color: var(--player-color-green);
-}
-.influence-marker-magenta {
-    background-color: var(--player-color-magenta);
-}
-.influence-marker-pewter {
-    background-color: var(--player-color-pewter);
-}
-.influence-marker-yellow {
-    background-color: var(--player-color-yellow);
-}
-.influence-marker-red {
-    background-color: var(--player-color-red);
-}
-
-.player-disc {
-    width: var(--player-disc-size);
-    height: var(--player-disc-size);
-    box-sizing: border-box;
-    border-radius: 50%;
-    border: 2px solid #3a2a1a;
-}
-
-.player-disc-blue {
-    background-color: var(--player-color-blue);
-}
-.player-disc-green {
-    background-color: var(--player-color-green);
-}
-.player-disc-magenta {
-    background-color: var(--player-color-magenta);
-}
-.player-disc-pewter {
-    background-color: var(--player-color-pewter);
-}
-.player-disc-yellow {
-    background-color: var(--player-color-yellow);
-}
-.player-disc-red {
-    background-color: var(--player-color-red);
 }
