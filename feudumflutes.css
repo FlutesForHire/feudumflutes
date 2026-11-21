@@ -499,3 +499,26 @@ Rows (y):    alchemist, farmer, knight, merchant, monk, noble */
 .action-card-repeat {
     background-position-x: calc(var(--action-card-width) * -11);
 }
+
+/* Player panel: resource counts and icons */
+.resource-list {
+    display: flex;
+    flex-direction: column; /* stack the rows top to bottom */
+    gap: 4px;
+}
+
+.resource-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px; /* space between number-icon pairs */
+}
+
+.resource {
+    display: flex; /* puts the number and icon side by side; also lets the icon span take its size */
+    align-items: center; /* lines up the number with the middle of the icon */
+    gap: 3px;
+}
+
+.resource-list .token {
+    --token-size: 20px; /* every icon in the panel at the same small size */
+}

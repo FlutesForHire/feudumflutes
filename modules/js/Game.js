@@ -34,14 +34,30 @@ const BOARD_VIEWS = [
     { id: 'map-middle-right', x: 1790, y: 390, width: 1560, height: 780, rotation: 0 },
 ];
 const DEFAULT_VIEW_ID = 'map-top-left';
+// Must match constants in ResourceData.php.
+const RESOURCE_FOOD = 'food';
+const RESOURCE_WINE = 'wine';
+const RESOURCE_SHILLING = 'shilling';
+const RESOURCE_INFLUENCE = 'influence';
+const RESOURCE_SALTPETER = 'saltpeter';
+const RESOURCE_SULFUR = 'sulfur';
+const RESOURCE_IRON = 'iron';
+const RESOURCE_WOOD = 'wood';
+
+const PANEL_ROWS = [
+    [RESOURCE_INFLUENCE, RESOURCE_SHILLING, RESOURCE_FOOD], // Wine will get counted with food
+    [RESOURCE_SALTPETER, RESOURCE_SULFUR, RESOURCE_IRON, RESOURCE_WOOD],
+];
 
 /**
  * @typedef {Player & {
- *   energy: number
+ *   colorName: string,
+ *   [resource: string]: any
  * }} FeudumFlutesPlayer
  */
 /**
  * @typedef {Gamedatas<FeudumFlutesPlayer> & {
+ *   resources: string[]
  * }} FeudumFlutesGamedatas
  */
 /**
@@ -267,21 +283,58 @@ export class Game {
     }
 
     /**
+     * Returns the CSS classes for a resource's icon in the player panel.
+     * @param {string} resource
+     * @param {FeudumFlutesPlayer} player
+     */
+    getResourceIconClasses(resource, player) {
+        if (resource === RESOURCE_SHILLING) {
+            return 'token token-shilling';
+        }
+        if (resource === RESOURCE_INFLUENCE) {
+            return `token token-influence-marker token-influence-marker-${player.colorName}`;
+        }
+        return `token token-resource token-resource-${resource}`;
+    }
+
+    /**
      * Adds the resource counters to one player's panel.
+     * @param {FeudumFlutesPlayer} player
      */
     setupPlayerPanel(player) {
+        console.log(player); // TODO: Remove before release
         let html = '<div class="resource-list">';
-        for (const resource of this.gamedatas.resources) {
-            html += `
+        for (const row of PANEL_ROWS) {
+            html += '<div class="resource-row">';
+            for (const resource of row) {
+                html += `
                 <div class="resource resource-${resource}">
-                    <span class="resource-name">${resource}</span>
-                    <span id="resource-counter-${resource}-${player.id}"></span>
-                </div>`;
+                    <span id="resource-counter-${resource}-${player.id}"></span>`;
+                let iconTitle = resource;
+                if (resource === RESOURCE_FOOD) {
+                    html += ` (+<span id="resource-counter-${RESOURCE_WINE}-${player.id}"></span>)`;
+                    iconTitle = `${RESOURCE_FOOD} (+${RESOURCE_WINE})`;
+                }
+                const iconClasses = this.getResourceIconClasses(resource, player);
+                html += `<span class="${iconClasses}" title="${iconTitle}"></span>`;
+                html += `</div>`;
+            }
+            html += '</div>'; // resource-row
         }
-        html += '</div>';
+        html += '</div>'; // resource-list
 
         const panel = this.bga.playerPanels.getElement(Number(player.id));
         panel.insertAdjacentHTML('beforeend', html);
+
+        // One live counter per resource. BGA updates them automatically when the server changes a value.
+        for (const resource of this.gamedatas.resources) {
+            const counter = new ebg.counter();
+            counter.create(`resource-counter-${resource}-${player.id}`, {
+                value: player[resource],
+                playerCounter: resource,
+                playerId: Number(player.id),
+            });
+        }
     }
 
     ///////////////////////////////////////////////////
