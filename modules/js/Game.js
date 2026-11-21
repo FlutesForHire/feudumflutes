@@ -178,29 +178,10 @@ export class Game {
         `,
         );
 
-        // Setting up player boards
-        /*
-        Object.values(gamedatas.players).forEach(player => {
-            // example of setting up players boards
-            this.bga.playerPanels.getElement(Number(player.id)).insertAdjacentHTML('beforeend', `
-                <span id="energy-player-counter-${player.id}"></span> Energy
-            `);
-            const counter = new ebg.counter();
-            counter.create(`energy-player-counter-${player.id}`, {
-                value: player.energy,
-                playerCounter: 'energy',
-                playerId: Number(player.id)
-            });
-
-            // example of adding a div for each player
-            document.getElementById('player-tables').insertAdjacentHTML('beforeend', `
-                <div id="player-table-${player.id}">
-                    <strong>${player.name}</strong>
-                    <div>Player zone content goes here</div>
-                </div>
-            `);
-        });
-        */
+        // Add resource counters to each player's panel.
+        for (const player of Object.values(gamedatas.players)) {
+            this.setupPlayerPanel(player);
+        }
 
         this.bga.gameArea.getElement().insertAdjacentHTML(
             'beforeend',
@@ -283,6 +264,24 @@ export class Game {
                 area.classList.remove('minimap-area-current');
             }
         }
+    }
+
+    /**
+     * Adds the resource counters to one player's panel.
+     */
+    setupPlayerPanel(player) {
+        let html = '<div class="resource-list">';
+        for (const resource of this.gamedatas.resources) {
+            html += `
+                <div class="resource resource-${resource}">
+                    <span class="resource-name">${resource}</span>
+                    <span id="resource-counter-${resource}-${player.id}"></span>
+                </div>`;
+        }
+        html += '</div>';
+
+        const panel = this.bga.playerPanels.getElement(Number(player.id));
+        panel.insertAdjacentHTML('beforeend', html);
     }
 
     ///////////////////////////////////////////////////

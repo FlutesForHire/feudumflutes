@@ -165,7 +165,8 @@ class Game extends \Bga\GameFramework\Table
             $counter->fillResult($result);
         }
 
-        // TODO: Gather all information about current game situation (visible by player $currentPlayerId).
+        // Resource names in panel order, so the client doesn't keep its own copy of the list.
+        $result['resources'] = ResourceData::ALL_RESOURCES;
 
         return $result;
     }
