@@ -34,6 +34,16 @@ class Game extends \Bga\GameFramework\Table
     private const COLOR_MAGENTA = 'a25c90';
     private const COLOR_PEWTER = '757164'; // sixth color (Windmills & Catapults). Also used for gray preference
 
+    /* Color names used in CSS classes (e.g. pawn-red, --player-color-red). */
+    private const COLOR_NAMES = [
+        self::COLOR_RED => 'red',
+        self::COLOR_GREEN => 'green',
+        self::COLOR_BLUE => 'blue',
+        self::COLOR_YELLOW => 'yellow',
+        self::COLOR_MAGENTA => 'magenta',
+        self::COLOR_PEWTER => 'pewter',
+    ];
+
     public static array $CARD_TYPES;
 
     /** @var PlayerCounter[] one counter per resource, keyed by ResourceData::RESOURCE_ value */
@@ -144,8 +154,13 @@ class Game extends \Bga\GameFramework\Table
         // Get information about players.
         // NOTE: you can retrieve some extra field you added for "player" table in `dbmodel.sql` if you need it.
         $result["players"] = $this->getCollectionFromDb(
-            "SELECT `player_id` AS `id`, `player_score` AS `score` FROM `player`"
+            "SELECT `player_id` AS `id`, `player_score` AS `score`, `player_color` AS `color` FROM `player`"
         );
+
+        foreach ($result['players'] as $playerId => $player) {
+            $result['players'][$playerId]['colorName'] = self::COLOR_NAMES[$player['color']];
+        }
+
         foreach ($this->resourceCounters as $counter) {
             $counter->fillResult($result);
         }
