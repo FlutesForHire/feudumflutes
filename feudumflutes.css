@@ -39,24 +39,6 @@
 
 /********* You can start writing your CSS below this line: **********/
 
-/*
-    Example of CSS sprites (a black token and a white token, 20x20px each, embedded in the same "tokens.png" 40x20px image):
-
-    .white_token {
-        background-image: url('img/tokens.png');
-        background-position: 0px 0px;
-    }
-    .black_token {
-        background-image: url('img/tokens.png');
-        background-position: -20px 0px;
-    }
-    .token {
-        width: 20px;
-        height: 20px;
-        background-repeat: none;
-    }
-*/
-
 :root {
     --pawn-size: 100px; /* display size; change this to resize all pawns */
     --progress-die-size: 225px; /* display size; */
@@ -64,6 +46,9 @@
     --action-card-width: calc(var(--action-card-height) * (2 / 3)); /* cards are at a 2:3 ratio */
     --player-disc-size: 40px;
     --influence-marker-height: 30px;
+    --region-tile-size: 125px;
+    --location-disc-size: 90px;
+    --small-disc-size: 75px;
 
     /* Make sure to update colors in Game.php and gameinfos.jsonc if changed here. */
     --player-color-red: #a03f3d;
@@ -125,16 +110,141 @@
     }
 }
 
+.region-tile {
+    /* regiontiles.webp: 4×2 grid, 375px cells.
+    Row 0 (epoch side):     I, II, III, IV
+    Row 1 (landscape side): orchard, silver mine, archery butt, sulfur mine */
+    width: var(--region-tile-size);
+    height: var(--region-tile-size);
+    background-image: url('img/regiontiles.webp');
+    background-size: calc(var(--region-tile-size) * 4) calc(var(--region-tile-size) * 2);
+}
+
+.region-tile-epoch-1 {
+    background-position-y: 0;
+    background-position-x: calc(var(--region-tile-size) * 0);
+}
+.region-tile-epoch-2 {
+    background-position-y: 0;
+    background-position-x: calc(var(--region-tile-size) * -1);
+}
+.region-tile-epoch-3 {
+    background-position-y: 0;
+    background-position-x: calc(var(--region-tile-size) * -2);
+}
+.region-tile-epoch-4 {
+    background-position-y: 0;
+    background-position-x: calc(var(--region-tile-size) * -3);
+}
+.region-tile-orchard {
+    background-position-y: calc(var(--region-tile-size) * -1);
+    background-position-x: calc(var(--region-tile-size) * 0);
+}
+.region-tile-silverMine {
+    background-position-y: calc(var(--region-tile-size) * -1);
+    background-position-x: calc(var(--region-tile-size) * -1);
+}
+.region-tile-archeryButt {
+    background-position-y: calc(var(--region-tile-size) * -1);
+    background-position-x: calc(var(--region-tile-size) * -2);
+}
+.region-tile-sulfurMine {
+    background-position-y: calc(var(--region-tile-size) * -1);
+    background-position-x: calc(var(--region-tile-size) * -3);
+}
+
+.location-disc {
+    /* locationdiscs.webp: 5x2 grid, 295px cells.
+    Row 0: farmer feudum, merchant feudum, knight feudum, farm, town
+    Row 1: noble feudum, alchemist feudum, monk feudum, outpost, empty */
+    width: var(--location-disc-size);
+    height: var(--location-disc-size);
+    border-radius: 50%;
+    background-image: url('img/locationdiscs.webp');
+    background-size: calc(var(--location-disc-size) * 5) calc(var(--location-disc-size) * 2);
+}
+
+.location-disc-feudum-farmer {
+    background-position-y: 0;
+    background-position-x: calc(var(--location-disc-size) * 0);
+}
+.location-disc-feudum-merchant {
+    background-position-y: 0;
+    background-position-x: calc(var(--location-disc-size) * -1);
+}
+.location-disc-feudum-knight {
+    background-position-y: 0;
+    background-position-x: calc(var(--location-disc-size) * -2);
+}
+.location-disc-feudum-noble {
+    background-position-y: calc(var(--location-disc-size) * -1);
+    background-position-x: calc(var(--location-disc-size) * 0);
+}
+.location-disc-feudum-alchemist {
+    background-position-y: calc(var(--location-disc-size) * -1);
+    background-position-x: calc(var(--location-disc-size) * -1);
+}
+.location-disc-feudum-monk {
+    background-position-y: calc(var(--location-disc-size) * -1);
+    background-position-x: calc(var(--location-disc-size) * -2);
+}
+.location-disc-farm {
+    background-position-y: 0;
+    background-position-x: calc(var(--location-disc-size) * -3);
+}
+.location-disc-town {
+    background-position-y: 0;
+    background-position-x: calc(var(--location-disc-size) * -4);
+}
+.location-disc-outpost {
+    background-position-y: calc(var(--location-disc-size) * -1);
+    background-position-x: calc(var(--location-disc-size) * -3);
+}
+
+.small-disc {
+    /* smalldiscs.webp: 6x1 grid, 185px cells.
+    archery target, +2 bead, +3 bead, +4 bead, +5 bead, seal */
+    width: var(--small-disc-size);
+    height: var(--small-disc-size);
+    border-radius: 50%;
+    background-image: url('img/smalldiscs.webp');
+    background-size: calc(var(--small-disc-size) * 6) var(--small-disc-size);
+}
+
+.small-disc-target {
+    background-position-x: 0;
+}
+.small-disc-bead-2 {
+    background-position-x: calc(var(--small-disc-size) * -1);
+}
+.small-disc-bead-3 {
+    background-position-x: calc(var(--small-disc-size) * -2);
+}
+.small-disc-bead-4 {
+    background-position-x: calc(var(--small-disc-size) * -3);
+}
+.small-disc-bead-5 {
+    background-position-x: calc(var(--small-disc-size) * -4);
+}
+.small-disc-seal {
+    background-position-x: calc(var(--small-disc-size) * -5);
+}
+
 .pawn {
     width: var(--pawn-size);
     height: var(--pawn-size);
     background-image: url('img/characterpawns.webp');
     background-size: calc(var(--pawn-size) * 6) calc(var(--pawn-size) * 6); /* the whole 6x6 sheet, scaled to match */
+    box-shadow:
+        inset -4px -4px 0 rgba(0, 0, 0, 0.35),
+        /* dark bottom/right edge */ inset 3px 3px 0 rgba(255, 255, 255, 0.25),
+        /* light top/left edge */ 2px 3px 4px rgba(0, 0, 0, 0.5); /* drop shadow on the board */
+    border-radius: 12%; /* softened wooden corners */
 }
 
 /* characterpawns.webp: 6×6 grid.
 Columns (x): blue, green, magenta, pewter, yellow, red
-Rows (y):    alchemist, farmgirl, knight, merchant, monk, queen */
+Rows (y):    alchemist, farmer, knight, merchant, monk, noble */
 .pawn-blue {
     background-position-x: calc(var(--pawn-size) * 0);
 }
@@ -157,7 +267,7 @@ Rows (y):    alchemist, farmgirl, knight, merchant, monk, queen */
 .pawn-alchemist {
     background-position-y: calc(var(--pawn-size) * 0);
 }
-.pawn-farmgirl {
+.pawn-farmer {
     background-position-y: calc(var(--pawn-size) * -1);
 }
 .pawn-knight {
@@ -169,7 +279,7 @@ Rows (y):    alchemist, farmgirl, knight, merchant, monk, queen */
 .pawn-monk {
     background-position-y: calc(var(--pawn-size) * -4);
 }
-.pawn-queen {
+.pawn-noble {
     background-position-y: calc(var(--pawn-size) * -5);
 }
 
