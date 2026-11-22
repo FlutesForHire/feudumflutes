@@ -274,7 +274,7 @@ export class Game {
 
         const minimapAreas = document.querySelectorAll('.minimap-area');
         for (const area of minimapAreas) {
-            if (area.dataset.viewId === view.id) {
+            if (area.getAttribute('data-view-id') === view.id) {
                 area.classList.add('minimap-area-current');
             } else {
                 area.classList.remove('minimap-area-current');
