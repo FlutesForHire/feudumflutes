@@ -368,4 +368,9 @@ export class Game {
         // TODO: play the card in the user interface.
     }
     */
+
+    /** Handles a tokenMoved notification from notifyTokenMoved. For now, only logs it. */
+    async notif_tokenMoved(args) {
+        console.log('tokenMoved', args.id, args.location, args.locationArg);
+    }
 }

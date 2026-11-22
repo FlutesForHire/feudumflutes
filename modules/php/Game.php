@@ -248,6 +248,73 @@ class Game extends \Bga\GameFramework\Table
         ];
     }
 
+    // Token helpers
+    /** Returns every token at $location, keyed by token id. */
+    public function getTokens(string $location): array
+    {
+        $sql = "SELECT `token_id` AS `id`, "
+            . "`token_type` AS `type`, "
+            . "`token_location` AS `location`, "
+            . "`token_location_arg` AS `locationArg`, "
+            . "`token_state` AS `state` "
+            . "FROM `token` "
+            . "WHERE `token_location` = '" . $this->escapeStringForDB($location) . "'";
+
+        return $this->getCollectionFromDb($sql);
+    }
+
+    /** Moves $tokenId to $location, optionally setting $locationArg. */
+    public function moveToken(int $tokenId, string $location, int $locationArg = 0): void
+    {
+        $sql = "UPDATE `token` "
+            . "SET `token_location` = '" . $this->escapeStringForDB($location) . "', "
+            . "`token_location_arg` = " . $locationArg . " "
+            . "WHERE `token_id` = " . $tokenId;
+
+        $this->DbQuery($sql);
+    }
+
+    /** Returns how many of $type are in $location. */
+    public function countIn(string $location, string $type): int
+    {
+        $sql = "SELECT COUNT(*) FROM `token` "
+            . "WHERE `token_location` = '" . $this->escapeStringForDB($location) . "' "
+            . "AND `token_type` = '" . $this->escapeStringForDB($type) . "'";
+
+        return (int) $this->getUniqueValueFromDB($sql);
+    }
+
+    /** Moves $quantity of $type from $fromLocation to $toLocation. */
+    public function moveTokensOfType(string $type, string $fromLocation, string $toLocation, int $quantity): void
+    {
+        if ($quantity < 0) {
+            throw new \Bga\GameFramework\SystemException("moveTokensOfType trying to move invalid quantity (" . $quantity . ")");
+        }
+        $available = $this->countIn($fromLocation, $type);
+        if ($available < $quantity) {
+            throw new \Bga\GameFramework\SystemException("moveTokensOfType: wanted " . $quantity . " " . $type . " from " . $fromLocation . ", only " . $available . " there");
+        }
+
+        $sql = "UPDATE `token` "
+            . "SET `token_location` = '" . $this->escapeStringForDB($toLocation) . "', "
+            . "`token_location_arg` = 0 "
+            . "WHERE `token_location` = '" . $this->escapeStringForDB($fromLocation) . "' "
+            . "AND `token_type` = '" . $this->escapeStringForDB($type) . "' "
+            . "LIMIT " . $quantity;
+
+        $this->DbQuery($sql);
+    }
+
+    /** Tells every player's client that token $tokenId moved to $location. */
+    public function notifyTokenMoved(int $tokenId, string $location, int $locationArg = 0): void
+    {
+        $this->bga->notify->all("tokenMoved", '', [
+            'id' => $tokenId,
+            'location' => $location,
+            'locationArg' => $locationArg,
+        ]);
+    }
+
     /**
      * Example of debug function.
      * Here, jump to a state you want to test (by default, jump to next player state)
@@ -256,6 +323,20 @@ class Game extends \Bga\GameFramework\Table
     public function debug_goToState(int $state = 3)
     {
         $this->gamestate->jumpToState($state);
+    }
+
+    /** Creates one food token in the supply, moves it to 'debugTest' and notifies the clients. */
+    public function debug_moveTestToken(): void
+    {
+        $sql = "INSERT INTO `token` (`token_type`, `token_location`) "
+            . "VALUES ('" . $this->escapeStringForDB(ResourceData::RESOURCE_FOOD) . "', "
+            . "'" . $this->escapeStringForDB('supply') . "')";
+        $this->DbQuery($sql);
+
+        $tokenId = (int) $this->DbGetLastId();
+
+        $this->moveToken($tokenId, 'debugTest');
+        $this->notifyTokenMoved($tokenId, 'debugTest');
     }
 
     /*
