@@ -112,7 +112,6 @@ class ResourceData
      *
      * NOTE: When players receive Sulfur, they can assign to wine or supply. Sulfur can not be assigned to wine later.
      *
-     *
      * Decided:
      *   - Influence markers (and other player-colored pieces) record their color in
      *     token_player_color, e.g. 'red'. Color rather than player id, because the Knight
