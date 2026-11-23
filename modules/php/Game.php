@@ -254,6 +254,7 @@ class Game extends \Bga\GameFramework\Table
     {
         $sql = "SELECT `token_id` AS `id`, "
             . "`token_type` AS `type`, "
+            . "`token_player_color` AS `playerColor`, "
             . "`token_location` AS `location`, "
             . "`token_location_arg` AS `locationArg`, "
             . "`token_state` AS `state` "
@@ -277,6 +278,7 @@ class Game extends \Bga\GameFramework\Table
     /** Returns how many of $type are in $location. */
     public function countIn(string $location, string $type): int
     {
+        // TODO: Add filter for playerColor (used for influence tokens)
         $sql = "SELECT COUNT(*) FROM `token` "
             . "WHERE `token_location` = '" . $this->escapeStringForDB($location) . "' "
             . "AND `token_type` = '" . $this->escapeStringForDB($type) . "'";
@@ -287,6 +289,7 @@ class Game extends \Bga\GameFramework\Table
     /** Moves $quantity of $type from $fromLocation to $toLocation. */
     public function moveTokensOfType(string $type, string $fromLocation, string $toLocation, int $quantity): void
     {
+        // TODO: Add filter for playerColor (used for influence tokens)
         if ($quantity < 0) {
             throw new \Bga\GameFramework\SystemException("moveTokensOfType trying to move invalid quantity (" . $quantity . ")");
         }

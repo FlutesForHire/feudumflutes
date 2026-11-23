@@ -35,6 +35,7 @@
 CREATE TABLE IF NOT EXISTS `token` (
     `token_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `token_type` VARCHAR(24) NOT NULL,
+    `token_player_color` VARCHAR(16) NULL DEFAULT NULL,
     `token_location` VARCHAR(32) NOT NULL,
     `token_location_arg` INT NOT NULL DEFAULT 0,
     `token_state` INT NOT NULL DEFAULT 0,
