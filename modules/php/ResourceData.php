@@ -59,24 +59,59 @@ class ResourceData
      *   shillings  78
      *   influence  120 markers: 20 in each of 6 player colors
      *
-     * Where they go at setup (rulebook p.3, in setup order):
-     *   Each player's personal supply: 7 food, 7 shillings, 7 influence markers (own color).
-     *   Shillings: the rest stay in the general supply near the board.
-     *   Influence markers: the rest (13 per color) stay in the general supply near the Knight Guild.
-     *   Merchant Guild: goods "as shown" on the setup picture, with the last space of the
-     *     saltpeter and sulfur rows left empty. TODO: count the spaces per row on the board.
-     *   Alchemist Guild: goods "as shown", with 2 spaces in the food cart and 2 in the
-     *     sulfur bowl left empty. TODO: count from the board.
-     *   Haversack: all remaining goods go in the bag (drawn at random from here on).
-     *   Knight Guild: 2 influence markers per player, from the general supply (plus "dummy"
-     *     rows so at least 4 colors are in play).
-     *   Farmer Guild barn: 10 goods drawn at random from the haversack.
-     *   Regions: 6 goods drawn at random from the haversack, 1 beside each "N" location.
-     *   Each player, in turn order: picks 3 different goods from the haversack
-     *     (sulfur goes either to the wine barrel or to the personal supply).
+     * Each Player receives:
+     *      7 food
+     *      7 shillings
+     *      7 influence in their color
      *
-     * Open questions:
-     *   - Shillings: is the limit 50 coins or 78 in value? Tokens are simplest as 1-shilling units.
+     * Merchant's Guild:
+     *      3 Saltpeter
+     *      3 Sulfur
+     *      4 Iron
+     *      4 Wood
+     *      4 Food
+     *
+     * Alchemist's Guild:
+     *      3 Wood
+     *      3 Iron
+     *      1 Food
+     *      3 Saltpeter
+     *      1 Sulfur
+     *
+     * Remaining goods go in the Haversack
+     *
+     * Knight's Guild:
+     *      2 Influence Tokens per player
+     *      (+ 2 additional colors in 2-player game)
+     *      (+ 1 additional color in 3-player game)
+     *
+     * Noble's Guild:
+     *      4 random beads, flipped to Seal side, in slots 1, 3, 5, 6
+     *      Slots organized as:   1 2 3
+     *                            4 5
+     *                            6
+     *
+     * Monk's Guild:
+     *      4 random beads, flipped to Bead side, in slots 1-4
+     *
+     * Farmer's Guild:
+     *      1 random bead, flipped to Bead side in slot 1
+     *      10 random goods from Haversack
+     *
+     * Locations:
+     *      Shuffle the starting location discs (need defined).
+     *          Six marked locations get shuffled to the six starting locations
+     *          The unmarked starting locations get shuffled to the other locations
+     *          Remaining go to the supply
+     *      One random good from the haversack goes to each location tagged 'N'
+     *
+     * Randomly select start player
+     *      In turn order, players can select 3 goods from the haversack out of the remaining goods.
+     *
+     * Remaining Influence, shillings, and beads go to the general supply
+     *
+     * NOTE: When players receive Sulfur, they can assign to wine or supply. Sulfur can not be assigned to wine later.
+     *
      *
      * Decided:
      *   - Influence markers (and other player-colored pieces) record their color in
