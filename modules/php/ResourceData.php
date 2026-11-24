@@ -77,6 +77,8 @@ class ResourceData
      *      1 Food
      *      3 Saltpeter
      *      1 Sulfur
+     *      2 random vessels (from all 9: 3 ships, 3 submersibles, 3 flying machines);
+     *        the other 7 stay in the general supply near the Alchemist's Guild
      *
      * Remaining goods go in the Haversack
      *
@@ -99,7 +101,12 @@ class ResourceData
      *      10 random goods from Haversack
      *
      * Locations:
-     *      Shuffle the starting location discs (need defined).
+     *      Disc counts placed at setup (22, one per map space):
+     *          Starting (circle-marked, 6): 2 outposts, 2 farms, 2 towns
+     *          Others (16):                 8 outposts, 5 farms, 3 towns
+     *          The other 22 of the box's 44 (12 feudums + 10 more, double-sided) start
+     *          in the general supply. TODO: list those 10 and what's on each side.
+     *      Shuffle the starting location discs.
      *          Six marked locations get shuffled to the six starting locations
      *          The unmarked starting locations get shuffled to the other locations
      *          Remaining go to the supply
@@ -109,6 +116,7 @@ class ResourceData
      *      In turn order, players can select 3 goods from the haversack out of the remaining goods.
      *
      * Remaining Influence, shillings, and beads go to the general supply
+     * All 12 archery targets start in the general supply
      *
      * NOTE: When players receive Sulfur, they can assign to wine or supply. Sulfur can not be assigned to wine later.
      *

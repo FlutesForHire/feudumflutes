@@ -9,6 +9,9 @@
  * the region icons are printed on the board at the base of each stack (rulebook p.10).
  * Which stack a tile is dealt to is decided at setup, so it is game state and belongs
  * in the database, not here.
+ *
+ * Setup: for each epoch, shuffle its 6 tiles and deal one to each of the 6 region stacks.
+ * Each stack then holds one tile per epoch, sorted with epoch I on top and IV at the bottom.
  */
 
 declare(strict_types=1);
