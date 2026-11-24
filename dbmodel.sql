@@ -31,13 +31,4 @@
 -- Example 2: add a custom field to the standard "player" table
 -- ALTER TABLE `player` ADD `player_my_custom_field` INT UNSIGNED NOT NULL DEFAULT 0;
 
--- Table 'token' defines the location of every game piece. To move a piece, change token_location.
-CREATE TABLE IF NOT EXISTS `token` (
-    `token_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `token_type` VARCHAR(24) NOT NULL,
-    `token_player_color` VARCHAR(16) NULL DEFAULT NULL,
-    `token_location` VARCHAR(32) NOT NULL,
-    `token_location_arg` INT NOT NULL DEFAULT 0,
-    `token_state` INT NOT NULL DEFAULT 0,
-    PRIMARY KEY (`token_id`)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 AUTO_INCREMENT = 1;
+-- The token table is created by ItemManager, not here.

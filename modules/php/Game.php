@@ -22,6 +22,8 @@ namespace Bga\Games\FeudumFlutes;
 
 use Bga\Games\FeudumFlutes\States\PlayerTurn;
 use Bga\GameFramework\Components\Counters\PlayerCounter;
+use Bga\GameFramework\Components\ItemManager\ItemLocation;
+use Bga\GameFramework\Components\ItemManager\ItemManager;
 use Override;
 
 class Game extends \Bga\GameFramework\Table
@@ -49,6 +51,9 @@ class Game extends \Bga\GameFramework\Table
     /** @var PlayerCounter[] one counter per resource, keyed by ResourceData::RESOURCE_ value */
     public array $resourceCounters = [];
 
+    /** Every physical piece except cards. */
+    public ItemManager $tokens;
+
     /**
      * Your global variables labels:
      *
@@ -65,6 +70,11 @@ class Game extends \Bga\GameFramework\Table
         foreach (ResourceData::ALL_RESOURCES as $resource) {
             $this->resourceCounters[$resource] = $this->bga->counterFactory->createPlayerCounter($resource);
         }
+
+        $this->tokens = $this->bga->itemManagerFactory->createItemManager(Token::class, locations: [
+            new ItemLocation(Token::LOCATION_SUPPLY),
+            new ItemLocation(Token::LOCATION_DEBUG_TEST),
+        ]);
 
         self::$CARD_TYPES = [
             1 => [
@@ -177,6 +187,8 @@ class Game extends \Bga\GameFramework\Table
      */
     protected function setupNewGame($players, $options = [])
     {
+        $this->tokens->initDb();
+
         foreach ($this->resourceCounters as $resource => $counter) {
             $counter->initDb(array_keys($players), initialValue: ResourceData::STARTING_AMOUNTS[$resource]);
         }
@@ -249,67 +261,21 @@ class Game extends \Bga\GameFramework\Table
     }
 
     // Token helpers
-    /** Returns every token at $location, keyed by token id. */
-    public function getTokens(string $location): array
-    {
-        $sql = "SELECT `token_id` AS `id`, "
-            . "`token_type` AS `type`, "
-            . "`token_player_color` AS `playerColor`, "
-            . "`token_location` AS `location`, "
-            . "`token_location_arg` AS `locationArg`, "
-            . "`token_state` AS `state` "
-            . "FROM `token` "
-            . "WHERE `token_location` = '" . $this->escapeStringForDB($location) . "'";
 
-        return $this->getCollectionFromDb($sql);
-    }
-
-    /** Moves $tokenId to $location, optionally setting $locationArg. */
-    public function moveToken(int $tokenId, string $location, int $locationArg = 0): void
-    {
-        $sql = "UPDATE `token` "
-            . "SET `token_location` = '" . $this->escapeStringForDB($location) . "', "
-            . "`token_location_arg` = " . $locationArg . " "
-            . "WHERE `token_id` = " . $tokenId;
-
-        $this->DbQuery($sql);
-    }
-
-    /** Returns how many of $type are in $location. */
-    public function countIn(string $location, string $type): int
+    /** Returns how many of $type are in $location (and $locationArg, if provided). */
+    public function countIn(string $type, string $location, int|string|null $locationArg = null): int
     {
         // TODO: Add filter for playerColor (used for influence tokens)
-        $sql = "SELECT COUNT(*) FROM `token` "
-            . "WHERE `token_location` = '" . $this->escapeStringForDB($location) . "' "
-            . "AND `token_type` = '" . $this->escapeStringForDB($type) . "'";
-
-        return (int) $this->getUniqueValueFromDB($sql);
-    }
-
-    /** Moves $quantity of $type from $fromLocation to $toLocation. */
-    public function moveTokensOfType(string $type, string $fromLocation, string $toLocation, int $quantity): void
-    {
-        // TODO: Add filter for playerColor (used for influence tokens)
-        if ($quantity < 0) {
-            throw new \Bga\GameFramework\SystemException("moveTokensOfType trying to move invalid quantity (" . $quantity . ")");
-        }
-        $available = $this->countIn($fromLocation, $type);
-        if ($available < $quantity) {
-            throw new \Bga\GameFramework\SystemException("moveTokensOfType: wanted " . $quantity . " " . $type . " from " . $fromLocation . ", only " . $available . " there");
+        $filters = ['type' => $type, 'location' => $location];
+        if ($locationArg !== null) {
+            $filters['locationArg'] = $locationArg;
         }
 
-        $sql = "UPDATE `token` "
-            . "SET `token_location` = '" . $this->escapeStringForDB($toLocation) . "', "
-            . "`token_location_arg` = 0 "
-            . "WHERE `token_location` = '" . $this->escapeStringForDB($fromLocation) . "' "
-            . "AND `token_type` = '" . $this->escapeStringForDB($type) . "' "
-            . "LIMIT " . $quantity;
-
-        $this->DbQuery($sql);
+        return count($this->tokens->getItemsByFieldNames($filters)->values());
     }
 
     /** Tells every player's client that token $tokenId moved to $location. */
-    public function notifyTokenMoved(int $tokenId, string $location, int $locationArg = 0): void
+    public function notifyTokenMoved(int $tokenId, string $location, int|string|null $locationArg = null): void
     {
         $this->bga->notify->all("tokenMoved", '', [
             'id' => $tokenId,
@@ -331,15 +297,14 @@ class Game extends \Bga\GameFramework\Table
     /** Creates one food token in the supply, moves it to 'debugTest' and notifies the clients. */
     public function debug_moveTestToken(): void
     {
-        $sql = "INSERT INTO `token` (`token_type`, `token_location`) "
-            . "VALUES ('" . $this->escapeStringForDB(ResourceData::RESOURCE_FOOD) . "', "
-            . "'" . $this->escapeStringForDB('supply') . "')";
-        $this->DbQuery($sql);
+        $this->tokens->createItems([
+            ['location' => Token::LOCATION_SUPPLY, 'type' => ResourceData::RESOURCE_FOOD],
+        ]);
 
-        $tokenId = (int) $this->DbGetLastId();
+        $token = $this->tokens->getItemOnTop(Token::LOCATION_SUPPLY);
 
-        $this->moveToken($tokenId, 'debugTest');
-        $this->notifyTokenMoved($tokenId, 'debugTest');
+        $this->tokens->moveItem($token, Token::LOCATION_DEBUG_TEST);
+        $this->notifyTokenMoved($token->id, Token::LOCATION_DEBUG_TEST);
     }
 
     /*
