@@ -122,7 +122,7 @@ class ResourceData
      *
      * Decided:
      *   - Influence markers (and other player-colored pieces) record their color in
-     *     token_player_color, e.g. 'red'. Color rather than player id, because the Knight
+     *     Token::$playerColor, e.g. 'red'. Color rather than player id, because the Knight
      *     Guild's dummy rows use colors no player owns. NULL for neutral pieces.
      */
 }
