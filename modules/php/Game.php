@@ -72,7 +72,23 @@ class Game extends \Bga\GameFramework\Table
         }
 
         $this->tokens = $this->bga->itemManagerFactory->createItemManager(Token::class, locations: [
+            // General Supply and Draw Locations
             new ItemLocation(Token::LOCATION_SUPPLY),
+            new ItemLocation(Token::LOCATION_HAVERSACK, randomPick: true),
+            new ItemLocation(Token::LOCATION_BEAD_SUPPLY, randomPick: true),
+            // Player Locations
+            new ItemLocation(Token::LOCATION_PLAYER),
+            new ItemLocation(Token::LOCATION_BARREL),
+            // Map Locations
+            new ItemLocation(Token::LOCATION_MAP),
+            // Guild Locations
+            new ItemLocation(Token::LOCATION_ALCHEMIST_GUILD),
+            new ItemLocation(Token::LOCATION_CHICKENS),
+            new ItemLocation(Token::LOCATION_FARMYARD),
+            new ItemLocation(Token::LOCATION_KNIGHT_GUILD),
+            new ItemLocation(Token::LOCATION_MERCHANT_GUILD),
+            new ItemLocation(Token::LOCATION_MONK_GUILD),
+            new ItemLocation(Token::LOCATION_NOBLE_GUILD),
             new ItemLocation(Token::LOCATION_DEBUG_TEST),
         ]);
 
