@@ -4,8 +4,9 @@
  * ResourceData.php
  *
  * The resources a player counts in their personal supply, and how many of each they start with.
- * Each resource value is also the name of its PlayerCounter, so the client finds it as
- * players[id].<value> (e.g. players[id].food). Use camelCase with no spaces.
+ * Each resource value is also the token type and the key the client reads in
+ * players[id] (e.g. players[id].food). The exception is wine, which is sulfur in a
+ * wine barrel and not a token type. Use camelCase with no spaces.
  */
 
 declare(strict_types=1);
@@ -40,7 +41,6 @@ class ResourceData
         self::RESOURCE_INFLUENCE => 7,
         self::RESOURCE_SHILLING => 7,
         self::RESOURCE_FOOD => 7,
-        self::RESOURCE_WINE => 0,
         self::RESOURCE_SALTPETER => 0,
         self::RESOURCE_SULFUR => 0,
         self::RESOURCE_IRON => 0,
@@ -48,7 +48,7 @@ class ResourceData
     ];
 
     // Pieces in the box (rulebook p.2). Assumed to be hard limits.
-    // Influence markers are counter per player color
+    // Influence markers are counted per player color
     public const INFLUENCE_PER_COLOR = 20;
     public const BOX_COUNTS = [
         self::RESOURCE_SHILLING => 78, // Total value of the coins, not number of coins

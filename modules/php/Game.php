@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace Bga\Games\FeudumFlutes;
 
 use Bga\Games\FeudumFlutes\States\PlayerTurn;
-use Bga\GameFramework\Components\Counters\PlayerCounter;
 use Bga\GameFramework\Components\ItemManager\ItemLocation;
 use Bga\GameFramework\Components\ItemManager\ItemManager;
 use Override;
@@ -48,9 +47,6 @@ class Game extends \Bga\GameFramework\Table
 
     public static array $CARD_TYPES;
 
-    /** @var PlayerCounter[] one counter per resource, keyed by ResourceData::RESOURCE_ value */
-    public array $resourceCounters = [];
-
     /** Every physical piece except cards. */
     public ItemManager $tokens;
 
@@ -66,10 +62,6 @@ class Game extends \Bga\GameFramework\Table
     public function __construct()
     {
         parent::__construct();
-
-        foreach (ResourceData::ALL_RESOURCES as $resource) {
-            $this->resourceCounters[$resource] = $this->bga->counterFactory->createPlayerCounter($resource);
-        }
 
         $this->tokens = $this->bga->itemManagerFactory->createItemManager(Token::class, locations: [
             // General Supply and Draw Locations
@@ -215,10 +207,6 @@ class Game extends \Bga\GameFramework\Table
     {
         $this->tokens->initDb();
         $this->createBoxContents();
-
-        foreach ($this->resourceCounters as $resource => $counter) {
-            $counter->initDb(array_keys($players), initialValue: ResourceData::STARTING_AMOUNTS[$resource]);
-        }
 
         // Set the colors of the players with HTML color code. The default below is red/green/blue/orange/brown. The
         // number of colors defined here must correspond to the maximum number of players allowed for the gams.
