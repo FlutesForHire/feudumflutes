@@ -125,4 +125,57 @@ class ResourceData
      *     Token::$playerColor, e.g. 'red'. Color rather than player id, because the Knight
      *     Guild's dummy rows use colors no player owns. NULL for neutral pieces.
      */
+
+    /**
+     * Farmer's Guild:
+     * - Farmyard (max 10 resources)
+     * - Chicken 1 (bead only)
+     * - Chicken 2 (bead only)
+     * - Chicken 3 (bead only)
+     * - Chicken 4 (bead only)
+     *
+     * Merchant's Guild
+     * - Saltpeter 1 (saltpeter only; cost: 4 shillings)
+     * - Saltpeter 2 (saltpeter only; cost: 3 shillings)
+     * - Saltpeter 3 (saltpeter only; cost: 2 shillings)
+     * - Saltpeter 4 (saltpeter only; cost: 2 shillings)
+     * - Sulfur 1 (sulfur only; cost 3s)
+     * - Sulfur 2 (sulfur only; cost 3s)
+     * - Sulfur 3 (sulfur only; cost 2s)
+     * - Sulfur 4 (sulfur only; cost 1s)
+     * - Iron 1 (iron only; cost 3s)
+     * - Iron 2 (iron only; cost 2s)
+     * - Iron 3 (iron only; cost 1s)
+     * - Iron 4 (iron only; cost 1s)
+     * - Wood 1 (wood only; cost 2s)
+     * - Wood 2 (wood only; cost 2s)
+     * - Wood 3 (wood only; cost 1s)
+     * - Wood 4 (wood only; cost 1s)
+     * - Food 1 (food only; cost 2s)
+     * - Food 2 (food only; cost 1s)
+     * - Food 3 (food only; cost 1s)
+     * - Food 4 (food only; cost 1s)
+     *
+     * Alchemist's Guild
+     * Each resource (Saltpeter, Sulfur, Iron, Wood, Food) each have 3 slots
+     *
+     * Knight's Guild
+     * 6 rows, each with three sections, each row supports one color of influence tokens
+     * section 1 has 1 spot
+     * section 2 has 2 spots
+     * section 3 has 3 spots
+     *
+     * Noble's Guild
+     * 6 slots, each of which take 1 bead (seal side up)
+     *
+     * Monk's Guild
+     * 7 slots, each of which take 1 bead, bead side up
+     *
+     * Player resources
+     * - Main resource pool
+     * - Wine barrel (sulfur turns to wine), maximum 3
+     *
+     * Farms
+     * - Can have more than 10 goods, but if the total of goods at a farm is >= 10, a harvest action cannot be performed there.
+     */
 }
