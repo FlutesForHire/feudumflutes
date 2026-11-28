@@ -47,18 +47,22 @@ class ResourceData
         self::RESOURCE_WOOD => 0,
     ];
 
+    // Pieces in the box (rulebook p.2). Assumed to be hard limits.
+    // Influence markers are counter per player color
+    public const INFLUENCE_PER_COLOR = 20;
+    public const BOX_COUNTS = [
+        self::RESOURCE_SHILLING => 78, // Total value of the coins, not number of coins
+        self::RESOURCE_FOOD => 50,
+        self::RESOURCE_SALTPETER => 30,
+        self::RESOURCE_SULFUR => 30,
+        self::RESOURCE_IRON => 30,
+        self::RESOURCE_WOOD => 30,
+    ];
+
+    /** Creates every token in the box, in the general supply. */
+
+
     /*
-     * BOX COUNTS AND STARTING LOCATIONS (notes for card 1.1; not used by code yet)
-     *
-     * Box counts (rulebook p.2). We assume these are hard limits; confirm with Mark.
-     *   food       50
-     *   saltpeter  30
-     *   sulfur     30   (wine is sulfur in a wine barrel, not a separate piece)
-     *   iron       30
-     *   wood       30
-     *   shillings  78
-     *   influence  120 markers: 20 in each of 6 player colors
-     *
      * Each Player receives:
      *      7 food
      *      7 shillings

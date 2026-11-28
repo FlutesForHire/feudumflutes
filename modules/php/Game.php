@@ -89,6 +89,7 @@ class Game extends \Bga\GameFramework\Table
             new ItemLocation(Token::LOCATION_MERCHANT_GUILD),
             new ItemLocation(Token::LOCATION_MONK_GUILD),
             new ItemLocation(Token::LOCATION_NOBLE_GUILD),
+            // Debug only
             new ItemLocation(Token::LOCATION_DEBUG_TEST),
         ]);
 
@@ -187,8 +188,17 @@ class Game extends \Bga\GameFramework\Table
             $result['players'][$playerId]['colorName'] = self::COLOR_NAMES[$player['color']];
         }
 
-        foreach ($this->resourceCounters as $counter) {
-            $counter->fillResult($result);
+        foreach ($result['players'] as $playerId => $player) {
+            $playerIdString = (string) $playerId;
+
+            foreach (ResourceData::ALL_RESOURCES as $resource) {
+                if ($resource === ResourceData::RESOURCE_WINE) {
+                    $count = $this->countIn(ResourceData::RESOURCE_SULFUR, Token::LOCATION_BARREL, $playerIdString);
+                } else {
+                    $count = $this->countIn($resource, Token::LOCATION_PLAYER, $playerIdString);
+                }
+                $result['players'][$playerId][$resource] = $count;
+            }
         }
 
         // Resource names in panel order, so the client doesn't keep its own copy of the list.
@@ -204,6 +214,7 @@ class Game extends \Bga\GameFramework\Table
     protected function setupNewGame($players, $options = [])
     {
         $this->tokens->initDb();
+        $this->createBoxContents();
 
         foreach ($this->resourceCounters as $resource => $counter) {
             $counter->initDb(array_keys($players), initialValue: ResourceData::STARTING_AMOUNTS[$resource]);
@@ -236,23 +247,69 @@ class Game extends \Bga\GameFramework\Table
 
         $this->reattributeColorsBasedOnPreferences($players, $gameinfos["player_colors"]);
         $this->reloadPlayersBasicInfos();
-
-        // Init global values with their initial values.
-
-        // Init game statistics.
-        //
-        // NOTE: statistics used in this file must be defined in your `stats.inc.php` file.
-
-        // Dummy content.
-        // $this->tableStats->init('table_teststat1', 0);
-        // $this->playerStats->init('player_teststat1', 0);
-
-        // TODO: Setup the initial game situation here.
+        $this->giveStartingSupplies();
 
         // Activate first player once everything has been initialized and ready.
         $this->activeNextPlayer();
 
         return PlayerTurn::class;
+    }
+
+    /** Creates every token in the box, in the general supply. */
+    private function createBoxContents(): void
+    {
+        $newTokens = [];
+
+        // Goods and shillings
+        foreach (ResourceData::BOX_COUNTS as $type => $count) {
+            for ($i = 0; $i < $count; $i++) {
+                $newTokens[] = [
+                    'location' => Token::LOCATION_SUPPLY,
+                    'type' => $type,
+                ];
+            }
+        }
+
+        // Influence markers
+        foreach (self::COLOR_NAMES as $colorName) {
+            for ($i = 0; $i < ResourceData::INFLUENCE_PER_COLOR; $i++) {
+                $newTokens[] = [
+                    'location' => Token::LOCATION_SUPPLY,
+                    'type' => ResourceData::RESOURCE_INFLUENCE,
+                    'playerColor' => $colorName,
+                ];
+            }
+        }
+
+        $this->tokens->createItems($newTokens);
+    }
+
+    /**
+     * Moves each player's starting food, shillings, and influence from
+     * the general supply to their personal supply
+     */
+    private function giveStartingSupplies(): void
+    {
+        $players = $this->loadPlayersBasicInfos();
+
+        foreach ($players as $playerId => $player) {
+            $colorName = self::COLOR_NAMES[$player['player_color']];
+            $playerSupply = [Token::LOCATION_PLAYER, (string) $playerId];
+
+            foreach (ResourceData::STARTING_AMOUNTS as $type => $amount) {
+                if ($amount === 0) {
+                    continue; // This resource starts empty
+                }
+
+                $filters = ['location' => Token::LOCATION_SUPPLY, 'type' => $type];
+                if ($type === ResourceData::RESOURCE_INFLUENCE) {
+                    $filters['playerColor'] = $colorName;
+                }
+
+                $startingTokens = $this->tokens->getItemsByFieldNames($filters, limit: $amount);
+                $this->tokens->moveItems($startingTokens, $playerSupply);
+            }
+        }
     }
 
     /**
