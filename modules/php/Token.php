@@ -49,7 +49,7 @@ class Token
     public string $location;
 
     #[ItemField(kind: ItemFieldKind::LOCATION, locationIndex: 1)]
-    public int|string|null $locationArg;
+    public ?string $locationArg;
 
     #[ItemField(kind: ItemFieldKind::ORDER)]
     public int $order;

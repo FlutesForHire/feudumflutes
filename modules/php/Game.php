@@ -279,7 +279,7 @@ class Game extends \Bga\GameFramework\Table
     // Token helpers
 
     /** Returns how many of $type are in $location (and $locationArg, if provided). */
-    public function countIn(string $type, string $location, int|string|null $locationArg = null): int
+    public function countIn(string $type, string $location, ?string $locationArg = null): int
     {
         // TODO: Add filter for playerColor (used for influence tokens)
         $filters = ['type' => $type, 'location' => $location];
@@ -291,7 +291,7 @@ class Game extends \Bga\GameFramework\Table
     }
 
     /** Tells every player's client that token $tokenId moved to $location. */
-    public function notifyTokenMoved(int $tokenId, string $location, int|string|null $locationArg = null): void
+    public function notifyTokenMoved(int $tokenId, string $location, ?string $locationArg = null): void
     {
         $this->bga->notify->all("tokenMoved", '', [
             'id' => $tokenId,
