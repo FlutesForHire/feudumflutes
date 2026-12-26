@@ -23,6 +23,7 @@ namespace Bga\Games\FeudumFlutes;
 use Bga\Games\FeudumFlutes\States\PlayerTurn;
 use Bga\GameFramework\Components\ItemManager\ItemLocation;
 use Bga\GameFramework\Components\ItemManager\ItemManager;
+use Bga\GameFramework\UserException;
 use Override;
 
 class Game extends \Bga\GameFramework\Table
@@ -388,6 +389,67 @@ class Game extends \Bga\GameFramework\Table
         $token = $this->tokens->getItemOnTop(Token::LOCATION_SUPPLY);
 
         $this->moveTokensAndNotify([$token], Token::LOCATION_DEBUG_TEST);
+    }
+
+    /** Moves $amount food from the supply to the current player. */
+    public function debug_giveFood(int $amount = 1): void
+    {
+        if ($amount <= 0) {
+            throw new UserException('Amount must be at least one');
+        }
+
+        $playerId = (int) $this->getCurrentPlayerId();
+        $filters = [
+            'location' => Token::LOCATION_SUPPLY,
+            'type' => ResourceData::RESOURCE_FOOD,
+        ];
+        $food = $this->tokens->getItemsByFieldNames($filters, limit: $amount)->values();
+
+        $this->moveTokensAndNotify($food, Token::LOCATION_PLAYER, (string) $playerId);
+    }
+
+    /** Moves $amount food from the current player back to the supply. */
+    public function debug_returnFood(int $amount = 1): void
+    {
+        if ($amount <= 0) {
+            throw new UserException('Amount must be at least one');
+        }
+
+        $playerId = (int) $this->getCurrentPlayerId();
+        $filters = [
+            'location' => Token::LOCATION_PLAYER,
+            'locationArg' => (string) $playerId,
+            'type' => ResourceData::RESOURCE_FOOD,
+        ];
+        $food = $this->tokens->getItemsByFieldNames($filters, limit: $amount)->values();
+
+        $this->moveTokensAndNotify($food, Token::LOCATION_SUPPLY);
+    }
+
+    /** Gives the player $amount Sulfur, then immediately moves it to their barrel for wine. */
+    public function debug_makeWine(int $amount = 1): void
+    {
+        if ($amount <= 0) {
+            throw new UserException('Amount must be at least one');
+        }
+
+        $playerId = (int) $this->getCurrentPlayerId();
+
+        // First, give the player $amount of Sulfur
+        $filters = ['location' => Token::LOCATION_SUPPLY, 'type' => ResourceData::RESOURCE_SULFUR];
+        $sulfur = $this->tokens->getItemsByFieldNames($filters, limit: $amount)->values();
+
+        $this->moveTokensAndNotify($sulfur, Token::LOCATION_PLAYER, (string) $playerId);
+
+        // Then, turn it into Wine by moving it to their barrel
+        $filters = [
+            'location' => Token::LOCATION_PLAYER,
+            'locationArg' => (string) $playerId,
+            'type' => ResourceData::RESOURCE_SULFUR,
+        ];
+        $sulfurToStore = $this->tokens->getItemsByFieldNames($filters, limit: $amount)->values();
+
+        $this->moveTokensAndNotify($sulfurToStore, Token::LOCATION_BARREL, (string) $playerId);
     }
 
     /*

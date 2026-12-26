@@ -34,6 +34,7 @@ const BOARD_VIEWS = [
     { id: 'map-middle-right', x: 1790, y: 390, width: 1560, height: 780, rotation: 0 },
 ];
 const DEFAULT_VIEW_ID = 'map-top-left';
+
 // Must match constants in ResourceData.php.
 const RESOURCE_FOOD = 'food';
 const RESOURCE_WINE = 'wine';
@@ -43,6 +44,10 @@ const RESOURCE_SALTPETER = 'saltpeter';
 const RESOURCE_SULFUR = 'sulfur';
 const RESOURCE_IRON = 'iron';
 const RESOURCE_WOOD = 'wood';
+
+// Must match the LOCATION_ constants in Token.php
+const LOCATION_PLAYER = 'player';
+const LOCATION_BARREL = 'barrel';
 
 const PANEL_ROWS = [
     [RESOURCE_INFLUENCE, RESOURCE_SHILLING, RESOURCE_FOOD], // Wine will get counted with food
@@ -194,6 +199,9 @@ export class Game {
         `,
         );
 
+        // Panel counters by player id then resource. e.g. this.resourceCounters['2390876']['food']
+        this.resourceCounters = {};
+
         // Add resource counters to each player's panel.
         for (const player of Object.values(gamedatas.players)) {
             this.setupPlayerPanel(player);
@@ -298,6 +306,26 @@ export class Game {
     }
 
     /**
+     * Returns the panel counter for a token of this type at this location, or null if the panel doesn't count it there.
+     * @param {string} type
+     * @param {string} location
+     * @param {?string} locationArg
+     */
+    getPanelCounter(type, location, locationArg) {
+        if (location === LOCATION_BARREL && type === RESOURCE_SULFUR) {
+            return this.resourceCounters[locationArg][RESOURCE_WINE];
+        }
+        if (location === LOCATION_PLAYER) {
+            const counter = this.resourceCounters[locationArg][type];
+            if (counter === undefined) {
+                return null; // This type has no panel counter (e.g. a seal)
+            }
+            return counter;
+        }
+        return null; // Supply, map, guilds...: not shown in a panel
+    }
+
+    /**
      * Adds the resource counters to one player's panel.
      * @param {FeudumFlutesPlayer} player
      */
@@ -326,14 +354,15 @@ export class Game {
         const panel = this.bga.playerPanels.getElement(Number(player.id));
         panel.insertAdjacentHTML('beforeend', html);
 
-        // One live counter per resource. BGA updates them automatically when the server changes a value.
+        this.resourceCounters[player.id] = {};
+
+        // One counter per resource, stored so notif_tokensMoved can update it.
         for (const resource of this.gamedatas.resources) {
             const counter = new ebg.counter();
             counter.create(`resource-counter-${resource}-${player.id}`, {
                 value: player[resource],
-                playerCounter: resource,
-                playerId: Number(player.id),
             });
+            this.resourceCounters[player.id][resource] = counter;
         }
     }
 
@@ -369,8 +398,18 @@ export class Game {
     }
     */
 
-    /** Handles a tokenMoved notification from notifyTokenMoved. For now, only logs it. */
-    async notif_tokenMoved(args) {
-        console.log('tokenMoved', args.id, args.location, args.locationArg);
+    /** Handles a tokensMoved notification from moveTokensAndNotify. Updates panel counters for each token that moved. */
+    async notif_tokensMoved(args) {
+        for (const token of args.tokens) {
+            const fromCounter = this.getPanelCounter(token.type, token.fromLocation, token.fromLocationArg);
+            if (fromCounter !== null) {
+                fromCounter.incValue(-1);
+            }
+
+            const toCounter = this.getPanelCounter(token.type, args.toLocation, args.toLocationArg);
+            if (toCounter !== null) {
+                toCounter.incValue(1);
+            }
+        }
     }
 }
