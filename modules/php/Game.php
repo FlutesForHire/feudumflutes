@@ -335,13 +335,36 @@ class Game extends \Bga\GameFramework\Table
         return count($this->tokens->getItemsByFieldNames($filters)->values());
     }
 
-    /** Tells every player's client that token $tokenId moved to $location. */
-    public function notifyTokenMoved(int $tokenId, string $location, ?string $locationArg = null): void
+    /**
+     * Moves $tokens to $toLocation (and $toLocationArg, if provided) and notifies players' clients what has been moved.
+     *
+     * @param Token[] $tokens
+     */
+    public function moveTokensAndNotify(array $tokens, string $toLocation, ?string $toLocationArg = null): void
     {
-        $this->bga->notify->all("tokenMoved", '', [
-            'id' => $tokenId,
-            'location' => $location,
-            'locationArg' => $locationArg,
+        $movedTokens = [];
+        foreach ($tokens as $token) {
+            $movedTokens[] = [
+                'id' => $token->id,
+                'type' => $token->type,
+                'playerColor' => $token->playerColor,
+                'fromLocation' => $token->location,
+                'fromLocationArg' => $token->locationArg,
+            ];
+        }
+
+        if ($toLocationArg !== null) {
+            $to = [$toLocation, $toLocationArg];
+        } else {
+            $to = $toLocation;
+        }
+
+        $this->tokens->moveItems($tokens, $to);
+
+        $this->bga->notify->all("tokensMoved", '', [
+            'tokens' => $movedTokens,
+            'toLocation' => $toLocation,
+            'toLocationArg' => $toLocationArg,
         ]);
     }
 
@@ -364,8 +387,7 @@ class Game extends \Bga\GameFramework\Table
 
         $token = $this->tokens->getItemOnTop(Token::LOCATION_SUPPLY);
 
-        $this->tokens->moveItem($token, Token::LOCATION_DEBUG_TEST);
-        $this->notifyTokenMoved($token->id, Token::LOCATION_DEBUG_TEST);
+        $this->moveTokensAndNotify([$token], Token::LOCATION_DEBUG_TEST);
     }
 
     /*
