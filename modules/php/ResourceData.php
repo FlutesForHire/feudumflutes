@@ -105,16 +105,8 @@ class ResourceData
      *      10 random goods from Haversack
      *
      * Locations:
-     *      Disc counts placed at setup (22, one per map space):
-     *          Starting (circle-marked, 6): 2 outposts, 2 farms, 2 towns
-     *          Others (16):                 8 outposts, 5 farms, 3 towns
-     *          The other 22 of the box's 44 (12 feudums + 10 more, double-sided) start
-     *          in the general supply. TODO: list those 10 and what's on each side.
-     *      Shuffle the starting location discs.
-     *          Six marked locations get shuffled to the six starting locations
-     *          The unmarked starting locations get shuffled to the other locations
-     *          Remaining go to the supply
-     *      One random good from the haversack goes to each location tagged 'N'
+     *      See LocationDiscData.php for the discs dealt at setup.
+     *      One random good from the haversack goes to each space tagged 'N'
      *
      * Randomly select start player
      *      In turn order, players can select 3 goods from the haversack out of the remaining goods.
